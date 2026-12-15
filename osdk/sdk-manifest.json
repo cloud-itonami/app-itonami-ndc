@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ndc-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiNdc",
+  "ontologySha256": "45e2a8f081236c7f25ba2a9a66ee7f04a67f000b59e25ae43e8c52f042342731",
+  "ontologyMetadataSha256": "a5323b0936925549b70c046934a053b06876ac10d391d21670a5b79a37cb3c26",
+  "sdkTreeSha256": "a6f3fce47a9681accc901453ed6c1a61582b637002cfaa696647cadf9e73e6dc",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "b970bede1e1aef67d2d179ba42e1836d937ffe33823eb5e6f0d42d548e830cde"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "3e728ca7dca5fd34e9de5db41ea42e0872ef4a9439d89c9d9e82aaf62c47f387"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ff55eab6c7ccc3798460a990f286a631280fc186be27eeb80e5073b9cede06de"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateDrugRecord.ts",
+      "sha256": "509614a73b652fcc5ea25de5405f0e44b86e786a6c2786ffee94773a2b7bef4d"
+    },
+    {
+      "path": "sdk/ontology/actions/lookupByCode.ts",
+      "sha256": "477f6e3ce11c8b895470562928123f0936cac107f701122032e06e955fc3e148"
+    },
+    {
+      "path": "sdk/ontology/actions/rebuildRegistryIndex.ts",
+      "sha256": "c3dd95dbb8a9dc9388f4357864ebd2d5a952c3f0d2d59b49d1b5ca39429f8a13"
+    },
+    {
+      "path": "sdk/ontology/actions/refreshAtcClassification.ts",
+      "sha256": "c1801800630039316bed78bf4ec9c043cd8cd8b6282db96c81642e93c04d07df"
+    },
+    {
+      "path": "sdk/ontology/actions/registerDrugRecord.ts",
+      "sha256": "beb46e8fa9695e7cec271119a0995c554abd12ed8fa40628aef86bb4f39215b2"
+    },
+    {
+      "path": "sdk/ontology/actions/updateManufacturerInfo.ts",
+      "sha256": "69284cb68e3040490f9f4b671aa736f9786cb00628afdefad01192ff7763d09a"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "629a077d79976e22a9a93e7d12b761c5fc0d44751c27a05a3a4cfd7aad022e3d"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9ceaf476182ffc7a5f58d0f94e0975796ddb1bb081395722a525120aa0b3a65c"
+    },
+    {
+      "path": "sdk/ontology/objects/AtcClassification.ts",
+      "sha256": "0953cceab36bf96d2ffc7d3e66f30650156fb2683c0d69332c6ab4f88a0a2c88"
+    },
+    {
+      "path": "sdk/ontology/objects/DosageFormCatalog.ts",
+      "sha256": "dc1b2e19551f1394b25b0db8d79f92dc46f2857baebf54889d66aeb8f3f641dd"
+    },
+    {
+      "path": "sdk/ontology/objects/DrugRecord.ts",
+      "sha256": "e19a1c6997c242d8ba8eda01df32656ef6612e3700b9c6805dd95aeb998ef2d0"
+    },
+    {
+      "path": "sdk/ontology/objects/LookupSession.ts",
+      "sha256": "5ebeeb855de7164066bf554bb533b85cabd8af22a5881a293316d546ae3a44c8"
+    },
+    {
+      "path": "sdk/ontology/objects/ManufacturerEntity.ts",
+      "sha256": "f5179a3a436664a9c478bdf8f54bf2f4d95c54c9f17670227193101766451336"
+    },
+    {
+      "path": "sdk/ontology/objects/RegistryIndexEntry.ts",
+      "sha256": "0dda3aa67dcc141438f1a484e5fe00086c55148b07ca6239aeaed192d6d5ddd7"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
