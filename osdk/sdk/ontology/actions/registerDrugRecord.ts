@@ -17,14 +17,20 @@ export namespace registerDrugRecord {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    dosageForm: {
-      displayName: 'DosageForm';
+    dosageFormCode: {
+      displayName: 'DosageFormCode';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -59,23 +65,35 @@ export namespace registerDrugRecord {
       nullable: false;
       type: 'string';
     };
-    manufacturer: {
-      displayName: 'Manufacturer';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     ndcCode: {
       displayName: 'NdcCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    strength: {
-      displayName: 'Strength';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    strengthUnit: {
+      displayName: 'StrengthUnit';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    strengthValue: {
+      displayName: 'StrengthValue';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +110,16 @@ export namespace registerDrugRecord {
   };
 
   /**
-   * Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku
+   * Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key.
    */
   export interface Params {
     readonly atcCode: ActionParam.PrimitiveType<'string'>;
 
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dosageForm?: ActionParam.PrimitiveType<'string'> | null;
+    readonly dosageFormCode?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly drugName: ActionParam.PrimitiveType<'string'>;
 
@@ -111,11 +131,15 @@ export namespace registerDrugRecord {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly manufacturer?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly ndcCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly strength?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly strengthUnit?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly strengthValue?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace registerDrugRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku
+     * Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDrugRecord.Params,
@@ -140,30 +164,33 @@ export namespace registerDrugRecord {
 }
 
 /**
- * Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku
+ * Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} atcCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [dosageForm]
+ * @param {ActionParam.PrimitiveType<"string">} [dosageFormCode]
  * @param {ActionParam.PrimitiveType<"string">} drugName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [manufacturer]
  * @param {ActionParam.PrimitiveType<"string">} ndcCode
- * @param {ActionParam.PrimitiveType<"string">} [strength]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [strengthUnit]
+ * @param {ActionParam.PrimitiveType<"double">} [strengthValue]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDrugRecord extends ActionDefinition<registerDrugRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDrugRecord';
-    description: 'Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku';
+    description: 'Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key.';
     displayName: 'Register Drug Record';
     modifiedEntities: {
       DrugRecord: {

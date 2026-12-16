@@ -17,24 +17,40 @@ import type {
 
 export namespace ManufacturerEntity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contactAddress'
     | 'countryCode'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'manufacturerName'
-    | 'ndcLabelerCode'
-    | 'registeredAt'
-    | 'totalProducts'
+    | 'isActive'
+    | 'manufacturerCode'
+    | 'ontologyVerificationState'
+    | 'organizationName'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly manufacturer: $SingleLinkAccessor<DrugRecord>;
+    readonly manufacturingEntity: $SingleLinkAccessor<DrugRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContactAddress'
+     */
+    readonly contactAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +90,39 @@ export namespace ManufacturerEntity {
     /**
      *   property status: active
      *
-     *   display name: 'ManufacturerName'
+     *   display name: 'IsActive'
      */
-    readonly manufacturerName: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NdcLabelerCode'
+     *   display name: 'ManufacturerCode'
      */
-    readonly ndcLabelerCode: $PropType['string'] | undefined;
+    readonly manufacturerCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalProducts'
+     *   display name: 'OrganizationName'
      */
-    readonly totalProducts: $PropType['integer'] | undefined;
+    readonly organizationName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface ManufacturerEntity extends $ObjectTypeDefinition {
     strictProps: ManufacturerEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ManufacturerEntity';
-    description: 'A pharmaceutical manufacturer or distributor registered in the NDC system, producing one or more drug records.';
+    description: 'A pharmaceutical manufacturer or distributor registered in the drug-code registry.';
     displayName: 'Manufacturer Entity';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface ManufacturerEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      manufacturer: $ObjectMetadata.Link<DrugRecord, false>;
+      manufacturingEntity: $ObjectMetadata.Link<DrugRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContactAddress'
+       */
+      contactAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +237,39 @@ export interface ManufacturerEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManufacturerName'
+       *   display name: 'IsActive'
        */
-      manufacturerName: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NdcLabelerCode'
+       *   display name: 'ManufacturerCode'
        */
-      ndcLabelerCode: $PropertyDef<'string', 'nullable', 'single'>;
+      manufacturerCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalProducts'
+       *   display name: 'OrganizationName'
        */
-      totalProducts: $PropertyDef<'integer', 'nullable', 'single'>;
+      organizationName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

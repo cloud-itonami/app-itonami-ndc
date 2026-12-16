@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-ndc" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-ndc-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.ndcdrugcoderegister" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.ndcdrugcoderegistry" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiNdc" as const;
-export const ONTOLOGY_DISPLAY_NAME = "NDC Drug Code Register" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the National Drug Code (FDA NDC) and WHO ATC classification registry, covering drug registration, code lookup, and dosage-form cataloging as governed artifacts on the AT Protocol PDS." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/ndc-drug-code-register-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "NDC Drug Code Registry" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for the National Drug Code (FDA NDC) and WHO ATC drug-code registry, governing drug records, manufacturers, dosage forms, classifications, lookup sessions, and registry index entries." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "ndcDrugCodeRegistryToRepositoryAnchor",
+    "fromObject": "DrugRecord",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "ndcDrugCodeRegistryToCanonicalParent",
+    "fromObject": "DrugRecord",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 5 as const;
+export const SDK_PACKAGE_NAME = "@itonami/ndc-drug-code-registry-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -18,35 +40,35 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "DrugRecord": "entityId",
-  "DosageFormCatalog": "entityId",
   "ManufacturerEntity": "entityId",
+  "DosageFormCatalog": "entityId",
   "AtcClassification": "entityId",
-  "RegistryIndexEntry": "entityId",
-  "LookupSession": "entityId"
+  "LookupSession": "entityId",
+  "RegistryIndexEntry": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "register-drug-record": {
     "objectType": "DrugRecord",
     "primaryKey": "entityId"
   },
-  "lookup-by-code": {
-    "objectType": "LookupSession",
-    "primaryKey": "entityId"
-  },
-  "update-manufacturer-info": {
-    "objectType": "ManufacturerEntity",
+  "deactivate-drug-record": {
+    "objectType": "DrugRecord",
     "primaryKey": "entityId"
   },
   "refresh-atc-classification": {
     "objectType": "AtcClassification",
     "primaryKey": "entityId"
   },
-  "deactivate-drug-record": {
-    "objectType": "DrugRecord",
+  "update-manufacturer-info": {
+    "objectType": "ManufacturerEntity",
     "primaryKey": "entityId"
   },
   "rebuild-registry-index": {
     "objectType": "RegistryIndexEntry",
+    "primaryKey": "entityId"
+  },
+  "lookup-by-code": {
+    "objectType": "LookupSession",
     "primaryKey": "entityId"
   }
 } as const;

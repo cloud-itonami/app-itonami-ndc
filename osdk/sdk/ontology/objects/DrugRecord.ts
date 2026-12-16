@@ -1,11 +1,13 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DosageFormCatalog } from './DosageFormCatalog.js';
 import type { ManufacturerEntity } from './ManufacturerEntity.js';
 import type { AtcClassification } from './AtcClassification.js';
+import type { DosageFormCatalog } from './DosageFormCatalog.js';
 import type { RegistryIndexEntry } from './RegistryIndexEntry.js';
 import type { LookupSession } from './LookupSession.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -22,25 +24,30 @@ import type {
 export namespace DrugRecord {
   export type PropertyKeys =
     | 'atcCode'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dosageForm'
+    | 'dosageFormCode'
     | 'drugName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'manufacturer'
     | 'ndcCode'
-    | 'strength'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'strengthUnit'
+    | 'strengthValue'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifications: AtcClassification.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly classifiedDrugs: AtcClassification.ObjectSet;
     readonly dosageForms: DosageFormCatalog.ObjectSet;
-    readonly indexEntries: RegistryIndexEntry.ObjectSet;
-    readonly lookupSessions: $SingleLinkAccessor<LookupSession>;
-    readonly producedDrugs: ManufacturerEntity.ObjectSet;
+    readonly lookupSession: $SingleLinkAccessor<LookupSession>;
+    readonly manufacturedProducts: ManufacturerEntity.ObjectSet;
+    readonly registryIndexEntry: $SingleLinkAccessor<RegistryIndexEntry>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -53,15 +60,21 @@ export namespace DrugRecord {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DosageForm'
+     *   display name: 'DosageFormCode'
      */
-    readonly dosageForm: $PropType['string'] | undefined;
+    readonly dosageFormCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,21 +108,33 @@ export namespace DrugRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Manufacturer'
-     */
-    readonly manufacturer: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'NdcCode'
      */
     readonly ndcCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Strength'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly strength: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StrengthUnit'
+     */
+    readonly strengthUnit: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StrengthValue'
+     */
+    readonly strengthValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -152,7 +177,7 @@ export interface DrugRecord extends $ObjectTypeDefinition {
     strictProps: DrugRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DrugRecord';
-    description: 'A registered pharmaceutical product entry in the NDC registry, identified by NDC code (primary) or ATC code (secondary). Each drug may appear as two rkey entries when both codes ar';
+    description: 'A registered pharmaceutical product entry keyed by NDC (primary) or ATC (secondary index).';
     displayName: 'Drug Record';
     icon: {
       type: 'blueprint';
@@ -161,17 +186,19 @@ export interface DrugRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifications: $ObjectMetadata.Link<AtcClassification, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      classifiedDrugs: $ObjectMetadata.Link<AtcClassification, true>;
       dosageForms: $ObjectMetadata.Link<DosageFormCatalog, true>;
-      indexEntries: $ObjectMetadata.Link<RegistryIndexEntry, true>;
-      lookupSessions: $ObjectMetadata.Link<LookupSession, false>;
-      producedDrugs: $ObjectMetadata.Link<ManufacturerEntity, true>;
+      lookupSession: $ObjectMetadata.Link<LookupSession, false>;
+      manufacturedProducts: $ObjectMetadata.Link<ManufacturerEntity, true>;
+      registryIndexEntry: $ObjectMetadata.Link<RegistryIndexEntry, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -186,15 +213,21 @@ export interface DrugRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DosageForm'
+       *   display name: 'DosageFormCode'
        */
-      dosageForm: $PropertyDef<'string', 'nullable', 'single'>;
+      dosageFormCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,21 +261,33 @@ export interface DrugRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Manufacturer'
-       */
-      manufacturer: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'NdcCode'
        */
       ndcCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Strength'
+       *   display name: 'OntologyVerificationState'
        */
-      strength: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StrengthUnit'
+       */
+      strengthUnit: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StrengthValue'
+       */
+      strengthValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

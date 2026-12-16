@@ -2,7 +2,7 @@
   "actionTypes": {
     "deactivate-drug-record": {
       "apiName": "deactivate-drug-record",
-      "description": "Marks a drug record as inactive in the registry without deleting it, preserving historical lookup capability while preventing new registrations against the same code.",
+      "description": "Mark a drug record as inactive, removing it from active lookup results while preserving audit history.",
       "displayName": "Deactivate Drug Record",
       "operations": [
         {
@@ -20,6 +20,15 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -29,12 +38,12 @@
           "required": true,
           "typeClasses": []
         },
-        "dosageForm": {
+        "dosageFormCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DosageForm",
+          "displayName": "DosageFormCode",
           "required": false,
           "typeClasses": []
         },
@@ -127,15 +136,6 @@
             }
           }
         },
-        "manufacturer": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Manufacturer",
-          "required": false,
-          "typeClasses": []
-        },
         "ndcCode": {
           "dataType": {
             "type": "string"
@@ -145,12 +145,39 @@
           "required": true,
           "typeClasses": []
         },
-        "strength": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Strength",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "strengthUnit": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StrengthUnit",
+          "required": false,
+          "typeClasses": []
+        },
+        "strengthValue": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "StrengthValue",
           "required": false,
           "typeClasses": []
         },
@@ -178,7 +205,7 @@
     },
     "lookup-by-code": {
       "apiName": "lookup-by-code",
-      "description": "Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio",
+      "description": "Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC.",
       "displayName": "Lookup by Code",
       "operations": [
         {
@@ -187,6 +214,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -194,6 +239,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "cursorValue": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CursorValue",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -276,21 +330,12 @@
             }
           }
         },
-        "matchedEntityId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MatchedEntityId",
-          "required": false,
-          "typeClasses": []
-        },
-        "queriedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "QueriedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -312,21 +357,30 @@
           "required": true,
           "typeClasses": []
         },
-        "resolutionPath": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ResolutionPath",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resultCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ResultCount",
           "required": true,
           "typeClasses": []
         },
-        "resultFound": {
+        "sessionTimestamp": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "ResultFound",
+          "displayName": "SessionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -354,7 +408,7 @@
     },
     "rebuild-registry-index": {
       "apiName": "rebuild-registry-index",
-      "description": "Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries.",
+      "description": "Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records.",
       "displayName": "Rebuild Registry Index",
       "operations": [
         {
@@ -363,12 +417,39 @@
         }
       ],
       "parameters": {
+        "buildTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "BuildTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "drugRecordId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DrugRecordId",
           "required": true,
           "typeClasses": []
         },
@@ -461,31 +542,40 @@
           "required": true,
           "typeClasses": []
         },
-        "indexedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IndexedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "isValid": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsValid",
-          "required": false,
-          "typeClasses": []
-        },
-        "targetRkey": {
+        "indexType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetRkey",
+          "displayName": "IndexType",
           "required": true,
+          "typeClasses": []
+        },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -512,7 +602,7 @@
     },
     "refresh-atc-classification": {
       "apiName": "refresh-atc-classification",
-      "description": "Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels.",
+      "description": "Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes.",
       "displayName": "Refresh ATC Classification",
       "operations": [
         {
@@ -539,13 +629,13 @@
           "required": true,
           "typeClasses": []
         },
-        "classificationName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClassificationName",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -555,15 +645,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "drugCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "DrugCount",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -646,13 +727,58 @@
             }
           }
         },
-        "parentCode": {
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "lastRefreshedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastRefreshedTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ParentCode",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "parentAtcCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ParentAtcCode",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "therapeuticCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TherapeuticCategory",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -679,7 +805,7 @@
     },
     "register-drug-record": {
       "apiName": "register-drug-record",
-      "description": "Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku",
+      "description": "Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key.",
       "displayName": "Register Drug Record",
       "operations": [
         {
@@ -697,6 +823,15 @@
           "required": true,
           "typeClasses": []
         },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -706,12 +841,12 @@
           "required": true,
           "typeClasses": []
         },
-        "dosageForm": {
+        "dosageFormCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DosageForm",
+          "displayName": "DosageFormCode",
           "required": false,
           "typeClasses": []
         },
@@ -804,15 +939,6 @@
             }
           }
         },
-        "manufacturer": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Manufacturer",
-          "required": false,
-          "typeClasses": []
-        },
         "ndcCode": {
           "dataType": {
             "type": "string"
@@ -822,12 +948,39 @@
           "required": true,
           "typeClasses": []
         },
-        "strength": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Strength",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "strengthUnit": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StrengthUnit",
+          "required": false,
+          "typeClasses": []
+        },
+        "strengthValue": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "StrengthValue",
           "required": false,
           "typeClasses": []
         },
@@ -855,7 +1008,7 @@
     },
     "update-manufacturer-info": {
       "apiName": "update-manufacturer-info",
-      "description": "Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records.",
+      "description": "Update the contact address, country code, or active status of a registered manufacturer entity.",
       "displayName": "Update Manufacturer Info",
       "operations": [
         {
@@ -864,6 +1017,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contactAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContactAddress",
+          "required": false,
+          "typeClasses": []
+        },
         "countryCode": {
           "dataType": {
             "type": "string"
@@ -962,39 +1133,57 @@
             }
           }
         },
-        "manufacturerName": {
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "manufacturerCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ManufacturerName",
+          "displayName": "ManufacturerCode",
           "required": true,
           "typeClasses": []
         },
-        "ndcLabelerCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NdcLabelerCode",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "organizationName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrganizationName",
           "required": true,
           "typeClasses": []
         },
-        "registeredAt": {
+        "registrationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RegisteredAt",
+          "displayName": "RegistrationTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "totalProducts": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TotalProducts",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -1023,117 +1212,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ndc under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AtcClassification": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,11 +1323,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "classifiedDrugs",
+          "apiName": "atcClassification",
           "cardinality": "ONE",
-          "displayName": "classifiedDrugs",
+          "displayName": "atcClassification",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DrugRecord.drug-record-classified-by.AtcClassification",
+          "linkTypeRid": "ri.DrugRecord.classified-by-atc.AtcClassification",
           "objectTypeApiName": "DrugRecord",
           "status": "ACTIVE"
         }
@@ -1155,7 +1336,7 @@
         "aliases": [],
         "apiName": "AtcClassification",
         "datasources": [],
-        "description": "A WHO Anatomical Therapeutic Chemical classification node representing a level in the ATC hierarchy (chemical, therapeutic, or pharmacological subgroup).",
+        "description": "WHO Anatomical Therapeutic Chemical classification node used to categorize drug records.",
         "displayName": "ATC Classification",
         "icon": {
           "color": "#2D72D2",
@@ -1189,12 +1370,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "classificationName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClassificationName",
-            "rid": "ri.AtcClassification.classificationName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AtcClassification.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1207,18 +1388,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.AtcClassification.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "drugCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "DrugCount",
-            "rid": "ri.AtcClassification.drugCount",
             "status": {
               "type": "active"
             },
@@ -1273,12 +1442,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parentCode": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.AtcClassification.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastRefreshedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastRefreshedTimestamp",
+            "rid": "ri.AtcClassification.lastRefreshedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ParentCode",
-            "rid": "ri.AtcClassification.parentCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AtcClassification.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "parentAtcCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ParentAtcCode",
+            "rid": "ri.AtcClassification.parentAtcCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AtcClassification.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "therapeuticCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TherapeuticCategory",
+            "rid": "ri.AtcClassification.therapeuticCategory",
             "status": {
               "type": "active"
             },
@@ -1319,7 +1548,7 @@
     "DosageFormCatalog": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1328,11 +1557,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "drugRecords",
+          "apiName": "dosageFormCatalog",
           "cardinality": "ONE",
-          "displayName": "drugRecords",
+          "displayName": "dosageFormCatalog",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DrugRecord.drug-record-has-dosage-form.DosageFormCatalog",
+          "linkTypeRid": "ri.DrugRecord.has-dosage-form.DosageFormCatalog",
           "objectTypeApiName": "DrugRecord",
           "status": "ACTIVE"
         }
@@ -1341,7 +1570,7 @@
         "aliases": [],
         "apiName": "DosageFormCatalog",
         "datasources": [],
-        "description": "A catalog entry representing a distinct dosage form used across the drug registry, enabling filtering and grouping of drug records by physical form.",
+        "description": "Reference catalog entry for a pharmaceutical dosage form (tablet, capsule, solution, etc.).",
         "displayName": "Dosage Form Catalog",
         "icon": {
           "color": "#2D72D2",
@@ -1351,24 +1580,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DosageFormCatalog.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DosageFormCatalog.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "drugCount": {
+          "createdAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "DrugCount",
-            "rid": "ri.DosageFormCatalog.drugCount",
+            "displayName": "CreatedAt",
+            "rid": "ri.DosageFormCatalog.createdAt",
             "status": {
               "type": "active"
             },
@@ -1411,24 +1640,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "formDescription": {
+          "formCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FormDescription",
-            "rid": "ri.DosageFormCatalog.formDescription",
+            "displayName": "FormCode",
+            "rid": "ri.DosageFormCatalog.formCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "formName": {
+          "formLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FormName",
-            "rid": "ri.DosageFormCatalog.formName",
+            "displayName": "FormLabel",
+            "rid": "ri.DosageFormCatalog.formLabel",
             "status": {
               "type": "active"
             },
@@ -1447,12 +1676,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdated": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.DosageFormCatalog.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DosageFormCatalog.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUpdated",
-            "rid": "ri.DosageFormCatalog.lastUpdated",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.DosageFormCatalog.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DosageFormCatalog.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routeOfAdministration": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RouteOfAdministration",
+            "rid": "ri.DosageFormCatalog.routeOfAdministration",
             "status": {
               "type": "active"
             },
@@ -1493,7 +1770,7 @@
     "DrugRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1502,44 +1779,63 @@
       },
       "linkTypes": [
         {
-          "apiName": "dosageForms",
+          "apiName": "manufacturedProducts",
           "cardinality": "MANY",
-          "displayName": "dosageForms",
-          "linkTypeRid": "ri.DrugRecord.drug-record-has-dosage-form.DosageFormCatalog",
-          "objectTypeApiName": "DosageFormCatalog",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "producedDrugs",
-          "cardinality": "MANY",
-          "displayName": "producedDrugs",
-          "linkTypeRid": "ri.DrugRecord.drug-record-produced-by.ManufacturerEntity",
+          "displayName": "manufacturedProducts",
+          "linkTypeRid": "ri.DrugRecord.manufactured-by.ManufacturerEntity",
           "objectTypeApiName": "ManufacturerEntity",
           "status": "ACTIVE"
         },
         {
-          "apiName": "classifications",
+          "apiName": "classifiedDrugs",
           "cardinality": "MANY",
-          "displayName": "classifications",
-          "linkTypeRid": "ri.DrugRecord.drug-record-classified-by.AtcClassification",
+          "displayName": "classifiedDrugs",
+          "linkTypeRid": "ri.DrugRecord.classified-by-atc.AtcClassification",
           "objectTypeApiName": "AtcClassification",
           "status": "ACTIVE"
         },
         {
-          "apiName": "indexEntries",
+          "apiName": "dosageForms",
           "cardinality": "MANY",
-          "displayName": "indexEntries",
-          "linkTypeRid": "ri.DrugRecord.drug-record-indexed-by.RegistryIndexEntry",
+          "displayName": "dosageForms",
+          "linkTypeRid": "ri.DrugRecord.has-dosage-form.DosageFormCatalog",
+          "objectTypeApiName": "DosageFormCatalog",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "registryIndexEntry",
+          "cardinality": "ONE",
+          "displayName": "registryIndexEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RegistryIndexEntry.indexed-to-record.DrugRecord",
           "objectTypeApiName": "RegistryIndexEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "lookupSessions",
+          "apiName": "lookupSession",
           "cardinality": "ONE",
-          "displayName": "lookupSessions",
+          "displayName": "lookupSession",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LookupSession.lookup-session-resolved-to.DrugRecord",
+          "linkTypeRid": "ri.LookupSession.queried-record.DrugRecord",
           "objectTypeApiName": "LookupSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ndc-drug-code-registry-to-repository-anchor.DrugRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ndc-drug-code-registry-to-canonical-parent.DrugRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1547,7 +1843,7 @@
         "aliases": [],
         "apiName": "DrugRecord",
         "datasources": [],
-        "description": "A registered pharmaceutical product entry in the NDC registry, identified by NDC code (primary) or ATC code (secondary). Each drug may appear as two rkey entries when both codes ar",
+        "description": "A registered pharmaceutical product entry keyed by NDC (primary) or ATC (secondary index).",
         "displayName": "Drug Record",
         "icon": {
           "color": "#2D72D2",
@@ -1569,6 +1865,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DrugRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1581,12 +1889,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dosageForm": {
+          "dosageFormCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DosageForm",
-            "rid": "ri.DrugRecord.dosageForm",
+            "displayName": "DosageFormCode",
+            "rid": "ri.DrugRecord.dosageFormCode",
             "status": {
               "type": "active"
             },
@@ -1653,18 +1961,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manufacturer": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Manufacturer",
-            "rid": "ri.DrugRecord.manufacturer",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "ndcCode": {
             "dataType": {
               "type": "string"
@@ -1677,12 +1973,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "strength": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Strength",
-            "rid": "ri.DrugRecord.strength",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DrugRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DrugRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "strengthUnit": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StrengthUnit",
+            "rid": "ri.DrugRecord.strengthUnit",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "strengthValue": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "StrengthValue",
+            "rid": "ri.DrugRecord.strengthValue",
             "status": {
               "type": "active"
             },
@@ -1723,7 +2055,7 @@
     "LookupSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1732,10 +2064,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "resolvedRecords",
+          "apiName": "lookupResults",
           "cardinality": "MANY",
-          "displayName": "resolvedRecords",
-          "linkTypeRid": "ri.LookupSession.lookup-session-resolved-to.DrugRecord",
+          "displayName": "lookupResults",
+          "linkTypeRid": "ri.LookupSession.queried-record.DrugRecord",
           "objectTypeApiName": "DrugRecord",
           "status": "ACTIVE"
         }
@@ -1744,7 +2076,7 @@
         "aliases": [],
         "apiName": "LookupSession",
         "datasources": [],
-        "description": "A record of a code lookup operation against the NDC registry, tracking the resolution path (NDC-first then ATC fallback) and result status.",
+        "description": "An ephemeral session tracking a drug-code lookup request by NDC or ATC.",
         "displayName": "Lookup Session",
         "icon": {
           "color": "#2D72D2",
@@ -1754,12 +2086,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LookupSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedTimestamp",
+            "rid": "ri.LookupSession.completedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.LookupSession.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cursorValue": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CursorValue",
+            "rid": "ri.LookupSession.cursorValue",
             "status": {
               "type": "active"
             },
@@ -1814,24 +2182,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "matchedEntityId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MatchedEntityId",
-            "rid": "ri.LookupSession.matchedEntityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "queriedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "QueriedAt",
-            "rid": "ri.LookupSession.queriedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LookupSession.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1862,24 +2218,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resolutionPath": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ResolutionPath",
-            "rid": "ri.LookupSession.resolutionPath",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LookupSession.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resultFound": {
+          "resultCount": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "ResultFound",
-            "rid": "ri.LookupSession.resultFound",
+            "displayName": "ResultCount",
+            "rid": "ri.LookupSession.resultCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SessionTimestamp",
+            "rid": "ri.LookupSession.sessionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1920,7 +2288,7 @@
     "ManufacturerEntity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1929,11 +2297,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "manufacturer",
+          "apiName": "manufacturingEntity",
           "cardinality": "ONE",
-          "displayName": "manufacturer",
+          "displayName": "manufacturingEntity",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DrugRecord.drug-record-produced-by.ManufacturerEntity",
+          "linkTypeRid": "ri.DrugRecord.manufactured-by.ManufacturerEntity",
           "objectTypeApiName": "DrugRecord",
           "status": "ACTIVE"
         }
@@ -1942,7 +2310,7 @@
         "aliases": [],
         "apiName": "ManufacturerEntity",
         "datasources": [],
-        "description": "A pharmaceutical manufacturer or distributor registered in the NDC system, producing one or more drug records.",
+        "description": "A pharmaceutical manufacturer or distributor registered in the drug-code registry.",
         "displayName": "Manufacturer Entity",
         "icon": {
           "color": "#2D72D2",
@@ -1952,6 +2320,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ManufacturerEntity.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contactAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContactAddress",
+            "rid": "ri.ManufacturerEntity.contactAddress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "countryCode": {
             "dataType": {
               "type": "string"
@@ -2024,48 +2416,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manufacturerName": {
+          "isActive": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ManufacturerName",
-            "rid": "ri.ManufacturerEntity.manufacturerName",
+            "displayName": "IsActive",
+            "rid": "ri.ManufacturerEntity.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ndcLabelerCode": {
+          "manufacturerCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NdcLabelerCode",
-            "rid": "ri.ManufacturerEntity.ndcLabelerCode",
+            "displayName": "ManufacturerCode",
+            "rid": "ri.ManufacturerEntity.manufacturerCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ManufacturerEntity.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "organizationName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrganizationName",
+            "rid": "ri.ManufacturerEntity.organizationName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.ManufacturerEntity.registeredAt",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ManufacturerEntity.registrationTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalProducts": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "TotalProducts",
-            "rid": "ri.ManufacturerEntity.totalProducts",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ManufacturerEntity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2106,7 +2522,7 @@
     "RegistryIndexEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2115,11 +2531,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "indexedRecord",
-          "cardinality": "ONE",
-          "displayName": "indexedRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DrugRecord.drug-record-indexed-by.RegistryIndexEntry",
+          "apiName": "indexedRecords",
+          "cardinality": "MANY",
+          "displayName": "indexedRecords",
+          "linkTypeRid": "ri.RegistryIndexEntry.indexed-to-record.DrugRecord",
           "objectTypeApiName": "DrugRecord",
           "status": "ACTIVE"
         }
@@ -2128,7 +2543,7 @@
         "aliases": [],
         "apiName": "RegistryIndexEntry",
         "datasources": [],
-        "description": "A secondary index entry written to the AT Protocol PDS to enable O(1) lookup by ATC code, created alongside the primary NDC-indexed record.",
+        "description": "A secondary index entry mapping a code (NDC or ATC) to a drug record for fast retrieval.",
         "displayName": "Registry Index Entry",
         "icon": {
           "color": "#2D72D2",
@@ -2138,12 +2553,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "buildTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "BuildTimestamp",
+            "rid": "ri.RegistryIndexEntry.buildTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RegistryIndexEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.RegistryIndexEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "drugRecordId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DrugRecordId",
+            "rid": "ri.RegistryIndexEntry.drugRecordId",
             "status": {
               "type": "active"
             },
@@ -2210,36 +2661,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "indexedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "IndexedAt",
-            "rid": "ri.RegistryIndexEntry.indexedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isValid": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsValid",
-            "rid": "ri.RegistryIndexEntry.isValid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetRkey": {
+          "indexType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetRkey",
-            "rid": "ri.RegistryIndexEntry.targetRkey",
+            "displayName": "IndexType",
+            "rid": "ri.RegistryIndexEntry.indexType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.RegistryIndexEntry.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RegistryIndexEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RegistryIndexEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2276,54 +2739,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ndcDrugCodeRegistryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ndcDrugCodeRegistryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ndc-drug-code-registry-to-repository-anchor.DrugRecord",
+          "objectTypeApiName": "DrugRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ndcDrugCodeRegistryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ndcDrugCodeRegistryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ndc-drug-code-registry-to-canonical-parent.DrugRecord",
+          "objectTypeApiName": "DrugRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiNdc",
-    "description": "Ontology for the National Drug Code (FDA NDC) and WHO ATC classification registry, covering drug registration, code lookup, and dosage-form cataloging as governed artifacts on the AT Protocol PDS.",
-    "displayName": "NDC Drug Code Register",
+    "description": "Ontology for the National Drug Code (FDA NDC) and WHO ATC drug-code registry, governing drug records, manufacturers, dosage forms, classifications, lookup sessions, and registry index entries.",
+    "displayName": "NDC Drug Code Registry",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ndc-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
