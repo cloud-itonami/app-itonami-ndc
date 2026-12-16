@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateManufacturerInfo {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contactAddress: {
+      displayName: 'ContactAddress';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     countryCode: {
       displayName: 'CountryCode';
       multiplicity: false;
@@ -47,29 +59,41 @@ export namespace updateManufacturerInfo {
       nullable: false;
       type: 'string';
     };
-    manufacturerName: {
-      displayName: 'ManufacturerName';
+    isActive: {
+      displayName: 'IsActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    manufacturerCode: {
+      displayName: 'ManufacturerCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    ndcLabelerCode: {
-      displayName: 'NdcLabelerCode';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    organizationName: {
+      displayName: 'OrganizationName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    totalProducts: {
-      displayName: 'TotalProducts';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,13 @@ export namespace updateManufacturerInfo {
   };
 
   /**
-   * Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records.
+   * Update the contact address, country code, or active status of a registered manufacturer entity.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contactAddress?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly countryCode: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -101,13 +129,17 @@ export namespace updateManufacturerInfo {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly manufacturerName: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly ndcLabelerCode: ActionParam.PrimitiveType<'string'>;
+    readonly manufacturerCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalProducts?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly organizationName: ActionParam.PrimitiveType<'string'>;
+
+    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace updateManufacturerInfo {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records.
+     * Update the contact address, country code, or active status of a registered manufacturer entity.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateManufacturerInfo.Params,
@@ -132,29 +164,33 @@ export namespace updateManufacturerInfo {
 }
 
 /**
- * Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records.
+ * Update the contact address, country code, or active status of a registered manufacturer entity.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [contactAddress]
  * @param {ActionParam.PrimitiveType<"string">} countryCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} manufacturerName
- * @param {ActionParam.PrimitiveType<"string">} ndcLabelerCode
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"integer">} [totalProducts]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} manufacturerCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} organizationName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateManufacturerInfo extends ActionDefinition<updateManufacturerInfo.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateManufacturerInfo';
-    description: 'Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records.';
+    description: 'Update the contact address, country code, or active status of a registered manufacturer entity.';
     displayName: 'Update Manufacturer Info';
     modifiedEntities: {
       ManufacturerEntity: {

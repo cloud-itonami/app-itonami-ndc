@@ -17,35 +17,39 @@ import type {
 
 export namespace DosageFormCatalog {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'drugCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'formDescription'
-    | 'formName'
+    | 'formCode'
+    | 'formLabel'
     | 'governanceStatus'
-    | 'lastUpdated'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'routeOfAdministration'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly drugRecords: $SingleLinkAccessor<DrugRecord>;
+    readonly dosageFormCatalog: $SingleLinkAccessor<DrugRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DrugCount'
+     *   display name: 'CreatedAt'
      */
-    readonly drugCount: $PropType['integer'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +71,15 @@ export namespace DosageFormCatalog {
     /**
      *   property status: active
      *
-     *   display name: 'FormDescription'
+     *   display name: 'FormCode'
      */
-    readonly formDescription: $PropType['string'] | undefined;
+    readonly formCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FormName'
+     *   display name: 'FormLabel'
      */
-    readonly formName: $PropType['string'] | undefined;
+    readonly formLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +89,33 @@ export namespace DosageFormCatalog {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'IsActive'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouteOfAdministration'
+     */
+    readonly routeOfAdministration: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface DosageFormCatalog extends $ObjectTypeDefinition {
     strictProps: DosageFormCatalog.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DosageFormCatalog';
-    description: 'A catalog entry representing a distinct dosage form used across the drug registry, enabling filtering and grouping of drug records by physical form.';
+    description: 'Reference catalog entry for a pharmaceutical dosage form (tablet, capsule, solution, etc.).';
     displayName: 'Dosage Form Catalog';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface DosageFormCatalog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      drugRecords: $ObjectMetadata.Link<DrugRecord, false>;
+      dosageFormCatalog: $ObjectMetadata.Link<DrugRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,15 @@ export interface DosageFormCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DrugCount'
+       *   display name: 'CreatedAt'
        */
-      drugCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +212,15 @@ export interface DosageFormCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FormDescription'
+       *   display name: 'FormCode'
        */
-      formDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      formCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FormName'
+       *   display name: 'FormLabel'
        */
-      formName: $PropertyDef<'string', 'nullable', 'single'>;
+      formLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +230,33 @@ export interface DosageFormCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'IsActive'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouteOfAdministration'
+       */
+      routeOfAdministration: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

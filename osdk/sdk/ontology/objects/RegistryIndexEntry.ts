@@ -17,29 +17,51 @@ import type {
 
 export namespace RegistryIndexEntry {
   export type PropertyKeys =
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'drugRecordId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'indexedAt'
     | 'indexKey'
-    | 'isValid'
-    | 'targetRkey'
+    | 'indexType'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly indexedRecord: $SingleLinkAccessor<DrugRecord>;
+    readonly indexedRecords: DrugRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'BuildTimestamp'
+     */
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DrugRecordId'
+     */
+    readonly drugRecordId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +89,33 @@ export namespace RegistryIndexEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IndexedAt'
-     */
-    readonly indexedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IndexKey'
      */
     readonly indexKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'IndexType'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly indexType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetRkey'
+     *   display name: 'IsActive'
      */
-    readonly targetRkey: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface RegistryIndexEntry extends $ObjectTypeDefinition {
     strictProps: RegistryIndexEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RegistryIndexEntry';
-    description: 'A secondary index entry written to the AT Protocol PDS to enable O(1) lookup by ATC code, created alongside the primary NDC-indexed record.';
+    description: 'A secondary index entry mapping a code (NDC or ATC) to a drug record for fast retrieval.';
     displayName: 'Registry Index Entry';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface RegistryIndexEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      indexedRecord: $ObjectMetadata.Link<DrugRecord, false>;
+      indexedRecords: $ObjectMetadata.Link<DrugRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,27 @@ export interface RegistryIndexEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BuildTimestamp'
+       */
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DrugRecordId'
+       */
+      drugRecordId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +230,33 @@ export interface RegistryIndexEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IndexedAt'
-       */
-      indexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IndexKey'
        */
       indexKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'IndexType'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      indexType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetRkey'
+       *   display name: 'IsActive'
        */
-      targetRkey: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

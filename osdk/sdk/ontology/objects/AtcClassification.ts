@@ -19,19 +19,23 @@ export namespace AtcClassification {
   export type PropertyKeys =
     | 'atcCode'
     | 'atcLevel'
-    | 'classificationName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'drugCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'parentCode'
+    | 'isActive'
+    | 'lastRefreshedTimestamp'
+    | 'ontologyVerificationState'
+    | 'parentAtcCode'
+    | 'repositoryAnchorId'
+    | 'therapeuticCategory'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifiedDrugs: $SingleLinkAccessor<DrugRecord>;
+    readonly atcClassification: $SingleLinkAccessor<DrugRecord>;
   }
 
   export interface Props {
@@ -50,21 +54,15 @@ export namespace AtcClassification {
     /**
      *   property status: active
      *
-     *   display name: 'ClassificationName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly classificationName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DrugCount'
-     */
-    readonly drugCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +90,39 @@ export namespace AtcClassification {
     /**
      *   property status: active
      *
-     *   display name: 'ParentCode'
+     *   display name: 'IsActive'
      */
-    readonly parentCode: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastRefreshedTimestamp'
+     */
+    readonly lastRefreshedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ParentAtcCode'
+     */
+    readonly parentAtcCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TherapeuticCategory'
+     */
+    readonly therapeuticCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface AtcClassification extends $ObjectTypeDefinition {
     strictProps: AtcClassification.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AtcClassification';
-    description: 'A WHO Anatomical Therapeutic Chemical classification node representing a level in the ATC hierarchy (chemical, therapeutic, or pharmacological subgroup).';
+    description: 'WHO Anatomical Therapeutic Chemical classification node used to categorize drug records.';
     displayName: 'ATC Classification';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface AtcClassification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifiedDrugs: $ObjectMetadata.Link<DrugRecord, false>;
+      atcClassification: $ObjectMetadata.Link<DrugRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,21 +201,15 @@ export interface AtcClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClassificationName'
+       *   display name: 'CanonicalTargetId'
        */
-      classificationName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DrugCount'
-       */
-      drugCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +237,39 @@ export interface AtcClassification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ParentCode'
+       *   display name: 'IsActive'
        */
-      parentCode: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastRefreshedTimestamp'
+       */
+      lastRefreshedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ParentAtcCode'
+       */
+      parentAtcCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TherapeuticCategory'
+       */
+      therapeuticCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

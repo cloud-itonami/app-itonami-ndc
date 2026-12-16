@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.ndcdrugcoderegister.ontology
+(ontology cloud.itonami.ndcdrugcoderegistry.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-ndc")
-  (:iri-base "https://itonami.cloud/ns/ndc-drug-code-register#")
+  (:iri-base "https://itonami.cloud/ns/ndc-drug-code-registry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :ndc-drug-code-register/DrugRecord
+  (class :ndc-drug-code-registry/DrugRecord
     (:extends [:kotoba/Resource])
-    (:implements [:ndc-drug-code-register/DomainGovernedArtifact])
-    (:primary-key :ndc-drug-code-register/entityId)
-    (:required [:ndc-drug-code-register/entityId :ndc-drug-code-register/ndcCode :ndc-drug-code-register/atcCode :ndc-drug-code-register/drugName :ndc-drug-code-register/dosageForm :ndc-drug-code-register/manufacturer :ndc-drug-code-register/strength])
-    (:invariant "A DrugRecord must have at least one of ndcCode or atcCode; when both are present, rkeyNdc and rkeyAtc must both be non-null.")
-    (:meaning "Governs the dual-key identity model where NDC is the primary identifier and ATC serves as a secondary lookup key, enforcing that both codes"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ndc-drug-code-registry/entityId)
+    (:required [:ndc-drug-code-registry/entityId :ndc-drug-code-registry/ndcCode :ndc-drug-code-registry/atcCode :ndc-drug-code-registry/drugName :ndc-drug-code-registry/dosageFormCode :ndc-drug-code-registry/strengthValue :ndc-drug-code-registry/strengthUnit])
+    (:invariant "A DrugRecord must have at least one of ndcCode or atcCode; if both are present they must resolve to the same logical product; isActive must")
+    (:meaning "governs the lifecycle and invariants of a registered drug record"))
 
-  (class :ndc-drug-code-register/DosageFormCatalog
+  (class :ndc-drug-code-registry/ManufacturerEntity
     (:extends [:kotoba/Resource])
-    (:implements [:ndc-drug-code-register/DomainGovernedArtifact])
-    (:primary-key :ndc-drug-code-register/entityId)
-    (:required [:ndc-drug-code-register/entityId :ndc-drug-code-register/formName :ndc-drug-code-register/formDescription :ndc-drug-code-register/drugCount :ndc-drug-code-register/lastUpdated])
-    (:invariant "Every DrugRecord.dosageForm must exist in DosageFormCatalog.formName; DosageFormCatalog.drugCount must equal the count of DrugRecords with m")
-    (:meaning "Ensures that dosage form values across drug records conform to the DosageFormCatalog and that catalog counts remain accurate."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ndc-drug-code-registry/entityId)
+    (:required [:ndc-drug-code-registry/entityId :ndc-drug-code-registry/manufacturerCode :ndc-drug-code-registry/organizationName :ndc-drug-code-registry/countryCode :ndc-drug-code-registry/contactAddress :ndc-drug-code-registry/isActive :ndc-drug-code-registry/registrationTimestamp])
+    (:invariant "manufacturerCode must be unique across all ManufacturerEntity instances; countryCode must be a valid ISO 3166-1 alpha-2 code.")
+    (:meaning "governs manufacturer entity registration and maintenance"))
 
-  (class :ndc-drug-code-register/ManufacturerEntity
+  (class :ndc-drug-code-registry/DosageFormCatalog
     (:extends [:kotoba/Resource])
-    (:implements [:ndc-drug-code-register/DomainGovernedArtifact])
-    (:primary-key :ndc-drug-code-register/entityId)
-    (:required [:ndc-drug-code-register/entityId :ndc-drug-code-register/manufacturerName :ndc-drug-code-register/countryCode :ndc-drug-code-register/ndcLabelerCode :ndc-drug-code-register/totalProducts :ndc-drug-code-register/registeredAt])
-    (:invariant "For every AtcClassification with atcLevel > 1, parentCode must resolve to an existing AtcClassification with atcLevel = parentCode.atcLevel")
-    (:meaning "Maintains the structural integrity of the WHO ATC classification tree, ensuring parent-child relationships are valid across all four levels."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ndc-drug-code-registry/entityId)
+    (:required [:ndc-drug-code-registry/entityId :ndc-drug-code-registry/formCode :ndc-drug-code-registry/formLabel :ndc-drug-code-registry/routeOfAdministration :ndc-drug-code-registry/isActive :ndc-drug-code-registry/registrationTimestamp])
+    (:invariant "atcCode must match the pattern [A-Z][0-9]{2}[A-Z]{2}[0-9]{2}[0-9]{2}; atcLevel must be between 1 and 4; parentAtcCode must reference an exis")
+    (:meaning "governs the WHO ATC hierarchical classification tree"))
 
-  (class :ndc-drug-code-register/AtcClassification
+  (class :ndc-drug-code-registry/AtcClassification
     (:extends [:kotoba/Resource])
-    (:implements [:ndc-drug-code-register/DomainGovernedArtifact])
-    (:primary-key :ndc-drug-code-register/entityId)
-    (:required [:ndc-drug-code-register/entityId :ndc-drug-code-register/atcLevel :ndc-drug-code-register/atcCode :ndc-drug-code-register/classificationName :ndc-drug-code-register/parentCode :ndc-drug-code-register/drugCount])
-    (:invariant "RegistryIndexEntry.isValid must be true only when targetRkey resolves to an existing DrugRecord with isActive = true.")
-    (:meaning "Guarantees that secondary ATC index entries always resolve to valid, active drug records, preventing stale lookups."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ndc-drug-code-registry/entityId)
+    (:required [:ndc-drug-code-registry/entityId :ndc-drug-code-registry/atcCode :ndc-drug-code-registry/atcLevel :ndc-drug-code-registry/therapeuticCategory :ndc-drug-code-registry/parentAtcCode :ndc-drug-code-registry/isActive :ndc-drug-code-registry/lastRefreshedTimestamp])
+    (:invariant "formCode must be unique; routeOfAdministration must be one of: oral, intravenous, intramuscular, subcutaneous, topical, rectal, inhalation,")
+    (:meaning "governs the reference catalog of pharmaceutical dosage forms"))
 
-  (class :ndc-drug-code-register/RegistryIndexEntry
+  (class :ndc-drug-code-registry/LookupSession
     (:extends [:kotoba/Resource])
-    (:implements [:ndc-drug-code-register/DomainGovernedArtifact])
-    (:primary-key :ndc-drug-code-register/entityId)
-    (:required [:ndc-drug-code-register/entityId :ndc-drug-code-register/indexKey :ndc-drug-code-register/targetRkey :ndc-drug-code-register/indexedAt :ndc-drug-code-register/isValid])
-    (:invariant "LookupSession.resolutionPath must be 'ndc-primary' when queryType is 'ndc' and a match exists, or 'atc-fallback' when queryType is 'atc' and")
-    (:meaning "Enforces the NDC-first resolution strategy where NDC lookup is attempted before ATC fallback, ensuring deterministic query behavior."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ndc-drug-code-registry/entityId)
+    (:required [:ndc-drug-code-registry/entityId :ndc-drug-code-registry/queryCode :ndc-drug-code-registry/queryType :ndc-drug-code-registry/resultCount :ndc-drug-code-registry/cursorValue :ndc-drug-code-registry/sessionTimestamp :ndc-drug-code-registry/completedTimestamp])
+    (:invariant "indexKey must be unique per indexType; drugRecordId must reference an existing DrugRecord; buildTimestamp must be >= registrationTimestamp o")
+    (:meaning "governs secondary index consistency between codes and drug records"))
 
-  (class :ndc-drug-code-register/LookupSession
+  (class :ndc-drug-code-registry/RegistryIndexEntry
     (:extends [:kotoba/Resource])
-    (:implements [:ndc-drug-code-register/DomainGovernedArtifact])
-    (:primary-key :ndc-drug-code-register/entityId)
-    (:required [:ndc-drug-code-register/entityId :ndc-drug-code-register/queryCode :ndc-drug-code-register/queryType :ndc-drug-code-register/resolutionPath :ndc-drug-code-register/resultFound :ndc-drug-code-register/matchedEntityId :ndc-drug-code-register/queriedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of a code lookup operation against the NDC registry, tracking the resolution path (NDC-first then ATC fallback) and result status."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ndc-drug-code-registry/entityId)
+    (:required [:ndc-drug-code-registry/entityId :ndc-drug-code-registry/indexKey :ndc-drug-code-registry/indexType :ndc-drug-code-registry/drugRecordId :ndc-drug-code-registry/isActive :ndc-drug-code-registry/buildTimestamp])
+    (:invariant "queryCode must be non-empty; resultCount must be >= 0; completedTimestamp must be null or >= sessionTimestamp.")
+    (:meaning "governs ephemeral lookup session tracking"))
 
-  (relation :ndc-drug-code-register/drugRecordHasDosageForm
-    (:from :ndc-drug-code-register/DrugRecord)
-    (:to :ndc-drug-code-register/DosageFormCatalog)
-    (:foreign-key :ndc-drug-code-register/entityId))
+  (relation :ndc-drug-code-registry/manufacturedBy
+    (:from :ndc-drug-code-registry/DrugRecord)
+    (:to :ndc-drug-code-registry/ManufacturerEntity)
+    (:foreign-key :ndc-drug-code-registry/entityId))
 
-  (relation :ndc-drug-code-register/drugRecordProducedBy
-    (:from :ndc-drug-code-register/DrugRecord)
-    (:to :ndc-drug-code-register/ManufacturerEntity)
-    (:foreign-key :ndc-drug-code-register/entityId))
+  (relation :ndc-drug-code-registry/classifiedByAtc
+    (:from :ndc-drug-code-registry/DrugRecord)
+    (:to :ndc-drug-code-registry/AtcClassification)
+    (:foreign-key :ndc-drug-code-registry/entityId))
 
-  (relation :ndc-drug-code-register/drugRecordClassifiedBy
-    (:from :ndc-drug-code-register/DrugRecord)
-    (:to :ndc-drug-code-register/AtcClassification)
-    (:foreign-key :ndc-drug-code-register/entityId))
+  (relation :ndc-drug-code-registry/hasDosageForm
+    (:from :ndc-drug-code-registry/DrugRecord)
+    (:to :ndc-drug-code-registry/DosageFormCatalog)
+    (:foreign-key :ndc-drug-code-registry/entityId))
 
-  (relation :ndc-drug-code-register/drugRecordIndexedBy
-    (:from :ndc-drug-code-register/DrugRecord)
-    (:to :ndc-drug-code-register/RegistryIndexEntry)
-    (:foreign-key :ndc-drug-code-register/entityId))
+  (relation :ndc-drug-code-registry/indexedToRecord
+    (:from :ndc-drug-code-registry/RegistryIndexEntry)
+    (:to :ndc-drug-code-registry/DrugRecord)
+    (:foreign-key :ndc-drug-code-registry/entityId))
 
-  (relation :ndc-drug-code-register/lookupSessionResolvedTo
-    (:from :ndc-drug-code-register/LookupSession)
-    (:to :ndc-drug-code-register/DrugRecord)
-    (:foreign-key :ndc-drug-code-register/entityId))
+  (relation :ndc-drug-code-registry/queriedRecord
+    (:from :ndc-drug-code-registry/LookupSession)
+    (:to :ndc-drug-code-registry/DrugRecord)
+    (:foreign-key :ndc-drug-code-registry/entityId))
 
-  (action :ndc-drug-code-register/register-drug-record
-    (:target :ndc-drug-code-register/DrugRecord)
+  (cross-relation :ndc-drug-code-registry/ndcDrugCodeRegistryToRepositoryAnchor
+    (:from :ndc-drug-code-registry/DrugRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :ndc-drug-code-registry/repositoryAnchorId))
+
+  (cross-relation :ndc-drug-code-registry/ndcDrugCodeRegistryToCanonicalParent
+    (:from :ndc-drug-code-registry/DrugRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :ndc-drug-code-registry/canonicalTargetId))
+
+  (action :ndc-drug-code-registry/register-drug-record
+    (:target :ndc-drug-code-registry/DrugRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku"))
+    (:meaning "Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key."))
 
-  (action :ndc-drug-code-register/lookup-by-code
-    (:target :ndc-drug-code-register/LookupSession)
+  (action :ndc-drug-code-registry/deactivate-drug-record
+    (:target :ndc-drug-code-registry/DrugRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio"))
+    (:meaning "Mark a drug record as inactive, removing it from active lookup results while preserving audit history."))
 
-  (action :ndc-drug-code-register/update-manufacturer-info
-    (:target :ndc-drug-code-register/ManufacturerEntity)
+  (action :ndc-drug-code-registry/refresh-atc-classification
+    (:target :ndc-drug-code-registry/AtcClassification)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records."))
+    (:meaning "Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes."))
 
-  (action :ndc-drug-code-register/refresh-atc-classification
-    (:target :ndc-drug-code-register/AtcClassification)
+  (action :ndc-drug-code-registry/update-manufacturer-info
+    (:target :ndc-drug-code-registry/ManufacturerEntity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels."))
+    (:meaning "Update the contact address, country code, or active status of a registered manufacturer entity."))
 
-  (action :ndc-drug-code-register/deactivate-drug-record
-    (:target :ndc-drug-code-register/DrugRecord)
+  (action :ndc-drug-code-registry/rebuild-registry-index
+    (:target :ndc-drug-code-registry/RegistryIndexEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a drug record as inactive in the registry without deleting it, preserving historical lookup capability while preventing new registrations against the same code."))
+    (:meaning "Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records."))
 
-  (action :ndc-drug-code-register/rebuild-registry-index
-    (:target :ndc-drug-code-register/RegistryIndexEntry)
+  (action :ndc-drug-code-registry/lookup-by-code
+    (:target :ndc-drug-code-registry/LookupSession)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries."))
+    (:meaning "Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC."))
 
 )

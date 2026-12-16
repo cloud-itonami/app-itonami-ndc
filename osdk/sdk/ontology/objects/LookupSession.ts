@@ -17,31 +17,52 @@ import type {
 
 export namespace LookupSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedTimestamp'
     | 'createdAt'
+    | 'cursorValue'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'matchedEntityId'
-    | 'queriedAt'
+    | 'ontologyVerificationState'
     | 'queryCode'
     | 'queryType'
-    | 'resolutionPath'
-    | 'resultFound'
+    | 'repositoryAnchorId'
+    | 'resultCount'
+    | 'sessionTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly resolvedRecords: DrugRecord.ObjectSet;
+    readonly lookupResults: DrugRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedTimestamp'
+     */
+    readonly completedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CursorValue'
+     */
+    readonly cursorValue: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +90,9 @@ export namespace LookupSession {
     /**
      *   property status: active
      *
-     *   display name: 'MatchedEntityId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly matchedEntityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'QueriedAt'
-     */
-    readonly queriedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +108,21 @@ export namespace LookupSession {
     /**
      *   property status: active
      *
-     *   display name: 'ResolutionPath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly resolutionPath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResultFound'
+     *   display name: 'ResultCount'
      */
-    readonly resultFound: $PropType['boolean'] | undefined;
+    readonly resultCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionTimestamp'
+     */
+    readonly sessionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface LookupSession extends $ObjectTypeDefinition {
     strictProps: LookupSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LookupSession';
-    description: 'A record of a code lookup operation against the NDC registry, tracking the resolution path (NDC-first then ATC fallback) and result status.';
+    description: 'An ephemeral session tracking a drug-code lookup request by NDC or ATC.';
     displayName: 'Lookup Session';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface LookupSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      resolvedRecords: $ObjectMetadata.Link<DrugRecord, true>;
+      lookupResults: $ObjectMetadata.Link<DrugRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +189,27 @@ export interface LookupSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedTimestamp'
+       */
+      completedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CursorValue'
+       */
+      cursorValue: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +237,9 @@ export interface LookupSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MatchedEntityId'
+       *   display name: 'OntologyVerificationState'
        */
-      matchedEntityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'QueriedAt'
-       */
-      queriedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +255,21 @@ export interface LookupSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResolutionPath'
+       *   display name: 'RepositoryAnchorId'
        */
-      resolutionPath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResultFound'
+       *   display name: 'ResultCount'
        */
-      resultFound: $PropertyDef<'boolean', 'nullable', 'single'>;
+      resultCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionTimestamp'
+       */
+      sessionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

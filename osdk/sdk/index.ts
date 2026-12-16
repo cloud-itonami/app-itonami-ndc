@@ -15,8 +15,10 @@ export {
   AtcClassification,
   DosageFormCatalog,
   DrugRecord,
+  RepositoryAnchor,
   LookupSession,
   ManufacturerEntity,
+  SekaiShushuDomain,
   RegistryIndexEntry,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

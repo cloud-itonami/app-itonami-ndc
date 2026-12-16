@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ndc under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objDrugRecord = defineObject({
   apiName: "DrugRecord",
   displayName: "Drug Record",
   pluralDisplayName: "Drug Records",
-  description: "A registered pharmaceutical product entry in the NDC registry, identified by NDC code (primary) or ATC code (secondary). Each drug may appear as two rkey entries when both codes ar",
+  description: "A registered pharmaceutical product entry keyed by NDC (primary) or ATC (secondary index).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,36 +137,16 @@ export const objDrugRecord = defineObject({
     ndcCode: str(),
     atcCode: str(),
     drugName: str(),
-    dosageForm: str(),
-    manufacturer: str(),
-    strength: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDosageFormCatalog = defineObject({
-  apiName: "DosageFormCatalog",
-  displayName: "Dosage Form Catalog",
-  pluralDisplayName: "Dosage Form Catalogs",
-  description: "A catalog entry representing a distinct dosage form used across the drug registry, enabling filtering and grouping of drug records by physical form.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    formName: str(),
-    formDescription: str(),
-    drugCount: int(),
-    lastUpdated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    dosageFormCode: str(),
+    strengthValue: dbl(),
+    strengthUnit: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +156,52 @@ export const objManufacturerEntity = defineObject({
   apiName: "ManufacturerEntity",
   displayName: "Manufacturer Entity",
   pluralDisplayName: "Manufacturer Entitys",
-  description: "A pharmaceutical manufacturer or distributor registered in the NDC system, producing one or more drug records.",
+  description: "A pharmaceutical manufacturer or distributor registered in the drug-code registry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manufacturerName: str(),
+    manufacturerCode: str(),
+    organizationName: str(),
     countryCode: str(),
-    ndcLabelerCode: str(),
-    totalProducts: int(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contactAddress: str(),
+    isActive: bool(),
+    registrationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDosageFormCatalog = defineObject({
+  apiName: "DosageFormCatalog",
+  displayName: "Dosage Form Catalog",
+  pluralDisplayName: "Dosage Form Catalogs",
+  description: "Reference catalog entry for a pharmaceutical dosage form (tablet, capsule, solution, etc.).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    formCode: str(),
+    formLabel: str(),
+    routeOfAdministration: str(),
+    isActive: bool(),
+    registrationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,44 +211,25 @@ export const objAtcClassification = defineObject({
   apiName: "AtcClassification",
   displayName: "ATC Classification",
   pluralDisplayName: "ATC Classifications",
-  description: "A WHO Anatomical Therapeutic Chemical classification node representing a level in the ATC hierarchy (chemical, therapeutic, or pharmacological subgroup).",
+  description: "WHO Anatomical Therapeutic Chemical classification node used to categorize drug records.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    atcLevel: int(),
     atcCode: str(),
-    classificationName: str(),
-    parentCode: str(),
-    drugCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRegistryIndexEntry = defineObject({
-  apiName: "RegistryIndexEntry",
-  displayName: "Registry Index Entry",
-  pluralDisplayName: "Registry Index Entrys",
-  description: "A secondary index entry written to the AT Protocol PDS to enable O(1) lookup by ATC code, created alongside the primary NDC-indexed record.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    indexKey: str(),
-    targetRkey: str(),
-    indexedAt: ts(),
-    isValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    atcLevel: int(),
+    therapeuticCategory: str(),
+    parentAtcCode: str(),
+    isActive: bool(),
+    lastRefreshedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,7 +239,7 @@ export const objLookupSession = defineObject({
   apiName: "LookupSession",
   displayName: "Lookup Session",
   pluralDisplayName: "Lookup Sessions",
-  description: "A record of a code lookup operation against the NDC registry, tracking the resolution path (NDC-first then ATC fallback) and result status.",
+  description: "An ephemeral session tracking a drug-code lookup request by NDC or ATC.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -211,21 +247,97 @@ export const objLookupSession = defineObject({
     entityId: str(),
     queryCode: str(),
     queryType: str(),
-    resolutionPath: str(),
-    resultFound: bool(),
-    matchedEntityId: str(),
-    queriedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resultCount: int(),
+    cursorValue: str(),
+    sessionTimestamp: ts(),
+    completedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDrugRecordHasDosageForm = defineLink({
-  apiName: "drugRecordHasDosageForm",
+export const objRegistryIndexEntry = defineObject({
+  apiName: "RegistryIndexEntry",
+  displayName: "Registry Index Entry",
+  pluralDisplayName: "Registry Index Entrys",
+  description: "A secondary index entry mapping a code (NDC or ATC) to a drug record for fast retrieval.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    indexKey: str(),
+    indexType: str(),
+    drugRecordId: str(),
+    isActive: bool(),
+    buildTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkManufacturedBy = defineLink({
+  apiName: "manufacturedBy",
+  one: {
+    object: objDrugRecord,
+    metadata: {
+      apiName: "manufacturedProducts",
+      displayName: "manufacturedProducts",
+      pluralDisplayName: "manufacturedProducts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objManufacturerEntity,
+    metadata: {
+      apiName: "manufacturingEntity",
+      displayName: "manufacturingEntity",
+      pluralDisplayName: "manufacturingEntity",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkClassifiedByAtc = defineLink({
+  apiName: "classifiedByAtc",
+  one: {
+    object: objDrugRecord,
+    metadata: {
+      apiName: "classifiedDrugs",
+      displayName: "classifiedDrugs",
+      pluralDisplayName: "classifiedDrugs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAtcClassification,
+    metadata: {
+      apiName: "atcClassification",
+      displayName: "atcClassification",
+      pluralDisplayName: "atcClassification",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkHasDosageForm = defineLink({
+  apiName: "hasDosageForm",
   one: {
     object: objDrugRecord,
     metadata: {
@@ -238,175 +350,118 @@ export const linkDrugRecordHasDosageForm = defineLink({
   toMany: {
     object: objDosageFormCatalog,
     metadata: {
-      apiName: "drugRecords",
-      displayName: "drugRecords",
-      pluralDisplayName: "drugRecords",
+      apiName: "dosageFormCatalog",
+      displayName: "dosageFormCatalog",
+      pluralDisplayName: "dosageFormCatalog",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDrugRecordProducedBy = defineLink({
-  apiName: "drugRecordProducedBy",
+export const linkIndexedToRecord = defineLink({
+  apiName: "indexedToRecord",
   one: {
-    object: objDrugRecord,
-    metadata: {
-      apiName: "producedDrugs",
-      displayName: "producedDrugs",
-      pluralDisplayName: "producedDrugs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objManufacturerEntity,
-    metadata: {
-      apiName: "manufacturer",
-      displayName: "manufacturer",
-      pluralDisplayName: "manufacturer",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDrugRecordClassifiedBy = defineLink({
-  apiName: "drugRecordClassifiedBy",
-  one: {
-    object: objDrugRecord,
-    metadata: {
-      apiName: "classifications",
-      displayName: "classifications",
-      pluralDisplayName: "classifications",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAtcClassification,
-    metadata: {
-      apiName: "classifiedDrugs",
-      displayName: "classifiedDrugs",
-      pluralDisplayName: "classifiedDrugs",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDrugRecordIndexedBy = defineLink({
-  apiName: "drugRecordIndexedBy",
-  one: {
-    object: objDrugRecord,
-    metadata: {
-      apiName: "indexEntries",
-      displayName: "indexEntries",
-      pluralDisplayName: "indexEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objRegistryIndexEntry,
     metadata: {
-      apiName: "indexedRecord",
-      displayName: "indexedRecord",
-      pluralDisplayName: "indexedRecord",
+      apiName: "indexedRecords",
+      displayName: "indexedRecords",
+      pluralDisplayName: "indexedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDrugRecord,
+    metadata: {
+      apiName: "registryIndexEntry",
+      displayName: "registryIndexEntry",
+      pluralDisplayName: "registryIndexEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkLookupSessionResolvedTo = defineLink({
-  apiName: "lookupSessionResolvedTo",
+export const linkQueriedRecord = defineLink({
+  apiName: "queriedRecord",
   one: {
     object: objLookupSession,
     metadata: {
-      apiName: "resolvedRecords",
-      displayName: "resolvedRecords",
-      pluralDisplayName: "resolvedRecords",
+      apiName: "lookupResults",
+      displayName: "lookupResults",
+      pluralDisplayName: "lookupResults",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDrugRecord,
     metadata: {
-      apiName: "lookupSessions",
-      displayName: "lookupSessions",
-      pluralDisplayName: "lookupSessions",
+      apiName: "lookupSession",
+      displayName: "lookupSession",
+      pluralDisplayName: "lookupSession",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ndcDrugCodeRegistryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ndcDrugCodeRegistryGovernedRecords",
+      displayName: "ndcDrugCodeRegistryGovernedRecords",
+      pluralDisplayName: "ndcDrugCodeRegistryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDrugRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ndcDrugCodeRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ndcDrugCodeRegistryDomainItems",
+      displayName: "ndcDrugCodeRegistryDomainItems",
+      pluralDisplayName: "ndcDrugCodeRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDrugRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterDrugRecord = defineCreateObjectAction({
   objectType: objDrugRecord,
   apiName: "register-drug-record",
   displayName: "Register Drug Record",
-  description: "Registers a new pharmaceutical product in the NDC registry with NDC code (primary key) and optional ATC code. When both codes are provided, creates dual rkey entries for O(1) looku",
+  description: "Register a new pharmaceutical product in the drug-code registry with NDC (primary) or ATC (secondary) as the key.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     ndcCode: reqStr(),
     atcCode: reqStr(),
     drugName: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionLookupByCode = defineCreateObjectAction({
-  objectType: objLookupSession,
-  apiName: "lookup-by-code",
-  displayName: "Lookup by Code",
-  description: "Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    queryCode: reqStr(),
-    queryType: reqStr(),
-    resolutionPath: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpdateManufacturerInfo = defineCreateObjectAction({
-  objectType: objManufacturerEntity,
-  apiName: "update-manufacturer-info",
-  displayName: "Update Manufacturer Info",
-  description: "Updates manufacturer details including name, country code, and NDC labeler code. Recalculates total product count across associated drug records.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    manufacturerName: reqStr(),
-    countryCode: reqStr(),
-    ndcLabelerCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRefreshAtcClassification = defineCreateObjectAction({
-  objectType: objAtcClassification,
-  apiName: "refresh-atc-classification",
-  displayName: "Refresh ATC Classification",
-  description: "Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    atcLevel: reqInt(),
-    atcCode: reqStr(),
-    classificationName: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,7 +474,7 @@ export const actionDeactivateDrugRecord = defineCreateObjectAction({
   objectType: objDrugRecord,
   apiName: "deactivate-drug-record",
   displayName: "Deactivate Drug Record",
-  description: "Marks a drug record as inactive in the registry without deleting it, preserving historical lookup capability while preventing new registrations against the same code.",
+  description: "Mark a drug record as inactive, removing it from active lookup results while preserving audit history.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -434,17 +489,74 @@ export const actionDeactivateDrugRecord = defineCreateObjectAction({
   },
 });
 
+export const actionRefreshAtcClassification = defineCreateObjectAction({
+  objectType: objAtcClassification,
+  apiName: "refresh-atc-classification",
+  displayName: "Refresh ATC Classification",
+  description: "Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    atcCode: reqStr(),
+    atcLevel: reqInt(),
+    therapeuticCategory: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpdateManufacturerInfo = defineCreateObjectAction({
+  objectType: objManufacturerEntity,
+  apiName: "update-manufacturer-info",
+  displayName: "Update Manufacturer Info",
+  description: "Update the contact address, country code, or active status of a registered manufacturer entity.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    manufacturerCode: reqStr(),
+    organizationName: reqStr(),
+    countryCode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionRebuildRegistryIndex = defineCreateObjectAction({
   objectType: objRegistryIndexEntry,
   apiName: "rebuild-registry-index",
   displayName: "Rebuild Registry Index",
-  description: "Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries.",
+  description: "Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     indexKey: reqStr(),
-    targetRkey: reqStr(),
-    indexedAt: reqTs(),
+    indexType: reqStr(),
+    drugRecordId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionLookupByCode = defineCreateObjectAction({
+  objectType: objLookupSession,
+  apiName: "lookup-by-code",
+  displayName: "Lookup by Code",
+  description: "Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    queryCode: reqStr(),
+    queryType: reqStr(),
+    resultCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

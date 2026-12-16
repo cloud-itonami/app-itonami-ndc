@@ -23,10 +23,10 @@ export namespace refreshAtcClassification {
       nullable: false;
       type: 'integer';
     };
-    classificationName: {
-      displayName: 'ClassificationName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -34,12 +34,6 @@ export namespace refreshAtcClassification {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    drugCount: {
-      displayName: 'DrugCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -65,10 +59,40 @@ export namespace refreshAtcClassification {
       nullable: false;
       type: 'string';
     };
-    parentCode: {
-      displayName: 'ParentCode';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    lastRefreshedTimestamp: {
+      displayName: 'LastRefreshedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    parentAtcCode: {
+      displayName: 'ParentAtcCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    therapeuticCategory: {
+      displayName: 'TherapeuticCategory';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,18 +110,16 @@ export namespace refreshAtcClassification {
   };
 
   /**
-   * Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels.
+   * Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes.
    */
   export interface Params {
     readonly atcCode: ActionParam.PrimitiveType<'string'>;
 
     readonly atcLevel: ActionParam.PrimitiveType<'integer'>;
 
-    readonly classificationName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly drugCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,7 +129,17 @@ export namespace refreshAtcClassification {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly parentCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly lastRefreshedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly parentAtcCode?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly therapeuticCategory: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace refreshAtcClassification {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels.
+     * Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshAtcClassification.Params,
@@ -132,7 +164,7 @@ export namespace refreshAtcClassification {
 }
 
 /**
- * Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels.
+ * Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -140,21 +172,25 @@ export namespace refreshAtcClassification {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} atcCode
  * @param {ActionParam.PrimitiveType<"integer">} atcLevel
- * @param {ActionParam.PrimitiveType<"string">} classificationName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [drugCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [parentCode]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRefreshedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [parentAtcCode]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} therapeuticCategory
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface refreshAtcClassification extends ActionDefinition<refreshAtcClassification.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshAtcClassification';
-    description: 'Syncs the ATC classification hierarchy from WHO source data, updating drug counts and validating parent-child relationships across all levels.';
+    description: 'Re-synchronize an ATC classification node against the WHO ATC source to capture any hierarchy or label changes.';
     displayName: 'Refresh ATC Classification';
     modifiedEntities: {
       AtcClassification: {

@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rebuildRegistryIndex {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    buildTimestamp: {
+      displayName: 'BuildTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    drugRecordId: {
+      displayName: 'DrugRecordId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,28 +59,34 @@ export namespace rebuildRegistryIndex {
       nullable: false;
       type: 'string';
     };
-    indexedAt: {
-      displayName: 'IndexedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     indexKey: {
       displayName: 'IndexKey';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isValid: {
-      displayName: 'IsValid';
+    indexType: {
+      displayName: 'IndexType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    targetRkey: {
-      displayName: 'TargetRkey';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +104,16 @@ export namespace rebuildRegistryIndex {
   };
 
   /**
-   * Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries.
+   * Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records.
    */
   export interface Params {
+    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly drugRecordId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +123,15 @@ export namespace rebuildRegistryIndex {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly indexedAt: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly indexKey: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValid?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly indexType: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetRkey: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace rebuildRegistryIndex {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries.
+     * Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rebuildRegistryIndex.Params,
@@ -124,28 +156,32 @@ export namespace rebuildRegistryIndex {
 }
 
 /**
- * Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries.
+ * Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} drugRecordId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} indexedAt
  * @param {ActionParam.PrimitiveType<"string">} indexKey
- * @param {ActionParam.PrimitiveType<"boolean">} [isValid]
- * @param {ActionParam.PrimitiveType<"string">} targetRkey
+ * @param {ActionParam.PrimitiveType<"string">} indexType
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rebuildRegistryIndex extends ActionDefinition<rebuildRegistryIndex.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rebuildRegistryIndex';
-    description: 'Rebuilds all secondary ATC index entries from current drug records, ensuring O(1) lookup consistency and detecting orphaned or stale index entries.';
+    description: 'Rebuild the secondary index entries (NDC and ATC) to ensure consistency with current drug records.';
     displayName: 'Rebuild Registry Index';
     modifiedEntities: {
       RegistryIndexEntry: {

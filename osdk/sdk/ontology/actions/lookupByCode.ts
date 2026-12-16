@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace lookupByCode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedTimestamp: {
+      displayName: 'CompletedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    cursorValue: {
+      displayName: 'CursorValue';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,17 +59,11 @@ export namespace lookupByCode {
       nullable: false;
       type: 'string';
     };
-    matchedEntityId: {
-      displayName: 'MatchedEntityId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    queriedAt: {
-      displayName: 'QueriedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     queryCode: {
       displayName: 'QueryCode';
@@ -65,17 +77,23 @@ export namespace lookupByCode {
       nullable: false;
       type: 'string';
     };
-    resolutionPath: {
-      displayName: 'ResolutionPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    resultFound: {
-      displayName: 'ResultFound';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    resultCount: {
+      displayName: 'ResultCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    sessionTimestamp: {
+      displayName: 'SessionTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,16 @@ export namespace lookupByCode {
   };
 
   /**
-   * Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio
+   * Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly cursorValue?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,17 +129,17 @@ export namespace lookupByCode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly matchedEntityId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly queriedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly queryCode: ActionParam.PrimitiveType<'string'>;
 
     readonly queryType: ActionParam.PrimitiveType<'string'>;
 
-    readonly resolutionPath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly resultFound?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly resultCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly sessionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace lookupByCode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio
+     * Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: lookupByCode.Params,
@@ -140,30 +164,33 @@ export namespace lookupByCode {
 }
 
 /**
- * Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio
+ * Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [cursorValue]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [matchedEntityId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [queriedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} queryCode
  * @param {ActionParam.PrimitiveType<"string">} queryType
- * @param {ActionParam.PrimitiveType<"string">} resolutionPath
- * @param {ActionParam.PrimitiveType<"boolean">} [resultFound]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} resultCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} [sessionTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface lookupByCode extends ActionDefinition<lookupByCode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'lookupByCode';
-    description: 'Performs a code lookup against the registry, attempting NDC resolution first and falling back to ATC if no NDC match is found. Creates a LookupSession record tracking the resolutio';
+    description: 'Initiate a drug-code lookup session by NDC or ATC, attempting NDC first then falling back to ATC.';
     displayName: 'Lookup by Code';
     modifiedEntities: {
       LookupSession: {
